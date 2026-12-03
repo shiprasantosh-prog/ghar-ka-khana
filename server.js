@@ -1913,6 +1913,7 @@ app.post("/api/orders", auth, asyncRoute(async (req, res) => {
     const normalizedName=String(dish.name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
     const isFafda=normalizedName==="fafda"||normalizedName==="fafda100gm"||normalizedName==="fafda100g";
     const isJalebi=normalizedName==="jalebi"||normalizedName==="jalebi4pcs"||normalizedName==="jalebi4piece";
+    const isPizza=normalizedName.includes("veggieparadise")||normalizedName.includes("inditandooripaneer");
     if(customType){
       if(variantId)return res.status(400).json({error:"Invalid custom quantity for "+dish.name+"."});
       if(customType==="weight"&&isFafda&&Number.isInteger(customAmount)&&customAmount>=100&&customAmount<=5000&&customAmount%50===0){
@@ -1921,6 +1922,8 @@ app.post("/api/orders", auth, asyncRoute(async (req, res) => {
         unitPrice=60+(customAmount-4)*15;variantLabel="Normal Jalebi · "+customAmount+" pcs";
       }else if(customType==="ghee"&&isJalebi&&Number.isInteger(customAmount)&&customAmount>=4&&customAmount<=100){
         unitPrice=80+(customAmount-4)*20;variantLabel="Ghee Jalebi · "+customAmount+" pcs";
+      }else if(customType==="pizzaBase"&&isPizza&&(customAmount===1||customAmount===2)){
+        unitPrice=Number(dish.price);variantLabel=customAmount===1?"Wheat Base":"Maida Base";
       }else return res.status(400).json({error:"Invalid quantity selected for "+dish.name+"."});
     }else{
       const variants=await pool.query("SELECT id,variant_label,price FROM menu_variants WHERE menu_id=$1 AND available=TRUE ORDER BY id",[dish.id]);
